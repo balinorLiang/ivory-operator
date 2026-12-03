@@ -929,14 +929,14 @@ func podsToKeep(instances []corev1.Pod, want map[string]int) []corev1.Pod {
 
 		if want > 0 {
 			for _, instance := range instances {
-				if instance.Labels[naming.LabelRole] == "master" {
+				if role := instance.Labels[naming.LabelRole]; role == naming.RolePatroniLeader || role == naming.RolePrimary {
 					keep = append(keep, instance)
 				}
 			}
 		}
 
 		for _, instance := range instances {
-			if instance.Labels[naming.LabelRole] != "master" && len(keep) < want {
+			if role := instance.Labels[naming.LabelRole]; role != naming.RolePatroniLeader && role != naming.RolePrimary && len(keep) < want {
 				keep = append(keep, instance)
 			}
 		}
